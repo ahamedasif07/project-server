@@ -73,7 +73,7 @@ export default function Home() {
 
   return (
     <div className="p-10 max-w-3xl mx-auto">
-      <h1 className="text-3xl font-bold underline mb-6">Hello World!</h1>
+      <h1 className="text-7xl font-bold underline mb-6">Hello World!</h1>
 
       {/* Form */}
       <form
