@@ -8,7 +8,7 @@ const { MongoClient, ServerApiVersion } = require("mongodb");
 // middlewares
 app.use(
   cors({
-    origin: "http://localhost:3001",
+    origin: "http://localhost:3000",
   }),
 );
 app.use(express.json());
@@ -36,6 +36,24 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
+    const database = client.db("usersDB");
+    const usersCollection = database.collection("users");
+
+    app.post("/users", async (req, res) => {
+      try {
+        const user = req.body;
+
+        const result = await usersCollection.insertOne(user);
+
+        console.log(result);
+
+        res.send(result);
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Failed to insert user" });
+      }
+    });
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
@@ -43,7 +61,7 @@ async function run() {
     );
   } finally {
     // Ensures that the client will close when you finish/error
-    await client.close();
+    // await client.close();
   }
 }
 run().catch(console.dir);
@@ -55,14 +73,7 @@ app.get("/", (req, res) => {
 app.get("/users", (req, res) => {
   res.json(users);
 });
-app.post("/users", (req, res) => {
-  console.log("Received POST request to /users with body:", req.body);
-  const { name, email } = req.body;
-  const newUser = { id: users.length + 1, name, email };
-  console.log(req.body);
-  users.push(newUser);
-  res.send(newUser);
-});
+
 app.listen(port, () => {
   console.log(`server is running on port ${port}`);
 });
